@@ -1,0 +1,400 @@
+{
+  "name": "europe-gdp-quarterly",
+  "title": "GDP by European Country, Quarterly",
+  "description": "French GDP has fallen for three quarters in a row, the first such run since 2008-09. In Poland it grew 3.6% over the year. GDP and its growth in 36 European countries, quarter by quarter, most since 1995, adjusted for inflation.",
+  "keywords": [
+    "GDP growth Europe",
+    "quarterly GDP",
+    "French GDP",
+    "German GDP",
+    "euro area GDP",
+    "economic growth by country",
+    "recession",
+    "Eurostat"
+  ],
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "title": "Creative Commons Attribution 4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Eurostat, GDP and main components, quarterly (namq_10_gdp)",
+      "path": "https://doi.org/10.2908/NAMQ_10_GDP"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "maxLagDays": 270,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "quarterly": {
+          "key": [
+            "quarter",
+            "country_code"
+          ],
+          "dateField": "quarter",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "quarterly",
+      "path": "data/quarterly.csv",
+      "title": "GDP by quarter and country",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "quarter",
+          "country_code"
+        ],
+        "fields": [
+          {
+            "name": "quarter",
+            "type": "date",
+            "description": "First day of the quarter."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Two-letter country code (GR for Greece). EU27 is the European Union, EA21 the euro area with its 21 members."
+          },
+          {
+            "name": "country",
+            "type": "string",
+            "description": "Country or area."
+          },
+          {
+            "name": "gdp_million_euros_2020_prices",
+            "type": "number",
+            "description": "GDP in million euros at 2020 prices and exchange rates (chain-linked volumes), adjusted for season and working days."
+          },
+          {
+            "name": "growth_on_quarter_percent",
+            "type": "number",
+            "description": "Change on the quarter before, in percent."
+          },
+          {
+            "name": "growth_on_year_percent",
+            "type": "number",
+            "description": "Change on the same quarter a year before, in percent."
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "description": "Eurostat's mark on the figure: provisional, estimate, break (not fully comparable with earlier) or definition differs."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "france",
+      "title": "French GDP fell in each of the first three quarters of 2026",
+      "description": "Change in France's GDP on the quarter before, percent, from the first quarter of 2022. Adjusted for inflation, season and working days.",
+      "resources": [
+        "quarterly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "filter": "datum.country_code == 'FR'"
+          },
+          {
+            "calculate": "isDate(datum.quarter) ? datum.quarter : toDate(datum.quarter + 'T00:00:00Z')",
+            "as": "d"
+          },
+          {
+            "calculate": "utcFormat(datum.d, '%Y-%m-%d')",
+            "as": "day"
+          },
+          {
+            "joinaggregate": [
+              {
+                "op": "max",
+                "field": "day",
+                "as": "last"
+              }
+            ]
+          },
+          {
+            "filter": "datum.day >= '2022-01-01'"
+          },
+          {
+            "calculate": "toNumber(datum.growth_on_quarter_percent)",
+            "as": "v"
+          },
+          {
+            "calculate": "utcFormat(datum.d,'%Y') + ' Q' + utcFormat(datum.d,'%q')",
+            "as": "q"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "width": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "x": {
+                "field": "q",
+                "type": "ordinal",
+                "axis": {
+                  "title": "",
+                  "labelExpr": "indexof(datum.value,'Q1') > 0 ? slice(datum.value,0,4) : ''",
+                  "labelAngle": 0,
+                  "ticks": false,
+                  "labelOverlap": false
+                }
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change on the quarter before",
+                  "tickCount": 5,
+                  "format": ".1f"
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "datum.v < 0",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "q",
+                  "type": "nominal",
+                  "title": "Quarter"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "% change on the quarter before",
+                  "format": "+.2f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "growth-on-year",
+      "title": "France and Iceland are the only countries whose GDP shrank over the past year",
+      "description": "GDP in the third quarter of 2026 against a year before, adjusted for inflation. Six countries without figures for that quarter are left out: Albania, Bosnia and Herzegovina, North Macedonia, Norway, Serbia and Turkey.",
+      "resources": [
+        "quarterly"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 640,
+        "transform": [
+          {
+            "calculate": "isDate(datum.quarter) ? utcFormat(datum.quarter,'%Y-%m-%d') : toString(datum.quarter)",
+            "as": "day"
+          },
+          {
+            "filter": "datum.day == '2026-07-01' && indexof([\"EA21\"], datum.country_code) < 0"
+          },
+          {
+            "calculate": "toNumber(datum.growth_on_year_percent)",
+            "as": "ch"
+          },
+          {
+            "calculate": "replace((datum.ch < 0 ? '-' : '+') + format(abs(datum.ch),'.1f'),'-','−') + '%'",
+            "as": "lab"
+          },
+          {
+            "calculate": "max(datum.ch,0)",
+            "as": "pos"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "bar",
+              "height": {
+                "band": 0.72
+              }
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Malta",
+                  "Ireland",
+                  "Montenegro",
+                  "Poland",
+                  "Slovenia",
+                  "Denmark",
+                  "Cyprus",
+                  "Croatia",
+                  "Estonia",
+                  "Sweden",
+                  "Spain",
+                  "Latvia",
+                  "Switzerland",
+                  "Bulgaria",
+                  "Portugal",
+                  "Lithuania",
+                  "Netherlands",
+                  "Greece",
+                  "Czechia",
+                  "Finland",
+                  "European Union",
+                  "Hungary",
+                  "Germany",
+                  "Italy",
+                  "Luxembourg",
+                  "Belgium",
+                  "Slovakia",
+                  "Romania",
+                  "Austria",
+                  "France",
+                  "Iceland"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "ch",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change on a year before",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -4,
+                    7
+                  ]
+                }
+              },
+              "color": {
+                "condition": {
+                  "test": "indexof([\"France\"], datum.country) >= 0",
+                  "value": "#111827"
+                },
+                "value": "#b6bcc6"
+              },
+              "tooltip": [
+                {
+                  "field": "country",
+                  "type": "nominal",
+                  "title": "Country"
+                },
+                {
+                  "field": "lab",
+                  "type": "nominal",
+                  "title": "% change on a year before"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "fontWeight": 600,
+              "color": "#111827"
+            },
+            "encoding": {
+              "y": {
+                "field": "country",
+                "type": "nominal",
+                "sort": [
+                  "Malta",
+                  "Ireland",
+                  "Montenegro",
+                  "Poland",
+                  "Slovenia",
+                  "Denmark",
+                  "Cyprus",
+                  "Croatia",
+                  "Estonia",
+                  "Sweden",
+                  "Spain",
+                  "Latvia",
+                  "Switzerland",
+                  "Bulgaria",
+                  "Portugal",
+                  "Lithuania",
+                  "Netherlands",
+                  "Greece",
+                  "Czechia",
+                  "Finland",
+                  "European Union",
+                  "Hungary",
+                  "Germany",
+                  "Italy",
+                  "Luxembourg",
+                  "Belgium",
+                  "Slovakia",
+                  "Romania",
+                  "Austria",
+                  "France",
+                  "Iceland"
+                ],
+                "axis": {
+                  "title": "",
+                  "labelFontSize": 12,
+                  "labelLimit": 150,
+                  "ticks": false,
+                  "domain": false,
+                  "labelOverlap": false
+                }
+              },
+              "x": {
+                "field": "pos",
+                "type": "quantitative",
+                "axis": {
+                  "title": "% change on a year before",
+                  "tickCount": 4,
+                  "grid": true
+                },
+                "scale": {
+                  "domain": [
+                    -4,
+                    7
+                  ]
+                }
+              },
+              "text": {
+                "field": "lab",
+                "type": "nominal"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
