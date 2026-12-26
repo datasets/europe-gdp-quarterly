@@ -11,12 +11,12 @@ factcheck: independent agent, 27 December 2026
 
 Page: https://datahub.io/core/europe-gdp-quarterly
 
-Hook: French GDP has fallen for three quarters in a row.
+Hook: French GDP has not grown in 2026.
 
 One line: GDP and growth in 36 European countries, quarter by quarter, most since 1995.
 
 Post (own channels):
-- French GDP has fallen for three quarters in a row, for the first time since 2008-09. The falls are small, but over the past year only Iceland did worse. Every European country, quarter by quarter: https://datahub.io/core/europe-gdp-quarterly
+- French GDP is smaller than a year ago. Of 30 European countries with figures, only Iceland did worse. GDP in 36 countries, quarter by quarter: https://datahub.io/core/europe-gdp-quarterly
 
 Credit: Source: Eurostat.
 
@@ -27,7 +27,7 @@ Companion story angle: Why is France shrinking while Spain grows?
 ## bluesky
 
 ```
-French GDP has fallen for three quarters in a row, for the first time since 2008-09. The falls are small, but over the past year only Iceland did worse. Every European country, quarter by quarter: {link}
+French GDP is smaller than a year ago. Of 30 European countries with figures, only Iceland did worse. GDP in 36 countries, quarter by quarter: {link}
 ```
 
 approve:

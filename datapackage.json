@@ -1,7 +1,7 @@
 {
   "name": "europe-gdp-quarterly",
   "title": "GDP by European Country, Quarterly",
-  "description": "French GDP has fallen for three quarters in a row, the first such run since 2008-09. In Poland it grew 3.6% over the year. GDP and its growth in 36 European countries, quarter by quarter, most since 1995, adjusted for inflation.",
+  "description": "French GDP is smaller than a year ago. Of 30 European countries only Iceland did worse, while Poland grew 3.6%. GDP and its growth in 36 European countries, quarter by quarter, most since 1995, adjusted for inflation.",
   "keywords": [
     "GDP growth Europe",
     "quarterly GDP",
@@ -99,8 +99,8 @@
   "views": [
     {
       "name": "france",
-      "title": "French GDP fell in each of the first three quarters of 2026",
-      "description": "Change in France's GDP on the quarter before, percent, from the first quarter of 2022. Adjusted for inflation, season and working days.",
+      "title": "French GDP has not grown in 2026",
+      "description": "Change in France's GDP on the quarter before, percent, since 2022. The dip in the second quarter of 2026 rounds to zero. Adjusted for inflation, season and working days.",
       "resources": [
         "quarterly"
       ],
